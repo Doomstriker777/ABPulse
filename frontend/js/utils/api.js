@@ -9,9 +9,14 @@ const API = (() => {
 
     async function request(endpoint, options = {}) {
         const url = `${BASE_URL}${endpoint}`;
+        
+        const token = localStorage.getItem('abpulse_token');
+        const authHeaders = token ? { 'Authorization': `Bearer ${token}` } : {};
+
         const config = {
             headers: {
                 'Content-Type': 'application/json',
+                ...authHeaders,
                 ...options.headers,
             },
             ...options,
@@ -19,6 +24,13 @@ const API = (() => {
 
         try {
             const response = await fetch(url, config);
+            
+            if (response.status === 401) {
+                localStorage.removeItem('abpulse_token');
+                localStorage.removeItem('abpulse_user');
+                window.dispatchEvent(new CustomEvent('auth-failed'));
+            }
+
             const data = await response.json();
 
             if (!response.ok) {
@@ -87,10 +99,15 @@ const API = (() => {
         removeTeamMember: (teamId, memberId) => request(`/teams/${teamId}/members/${memberId}`, { method: 'DELETE' }),
         deleteTeam: (id) => request(`/teams/${id}`, { method: 'DELETE' }),
 
-        // Metrics
         getMetrics: (serviceId, hours = 24) => request(`/metrics/service/${serviceId}?hours=${hours}`),
         getLatestMetrics: (serviceId) => request(`/metrics/service/${serviceId}/latest`),
         getResourceTrends: (serviceId, hours = 24) => request(`/metrics/service/${serviceId}/resources?hours=${hours}`),
         getAggregatedMetrics: (hours = 24) => request(`/metrics/aggregated?hours=${hours}`),
+
+        // Authentication
+        login: (credentials) => request('/auth/login', { method: 'POST', body: JSON.stringify(credentials) }),
+        register: (data) => request('/auth/register', { method: 'POST', body: JSON.stringify(data) }),
+        logout: () => request('/auth/logout', { method: 'POST' }),
+        getCurrentUser: () => request('/auth/me'),
     };
 })();

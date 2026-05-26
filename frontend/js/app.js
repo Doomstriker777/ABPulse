@@ -22,12 +22,40 @@ const App = (() => {
         setupRefreshButton();
         setupSearch();
 
-        // Route from hash
-        const hash = window.location.hash.replace('#', '') || 'dashboard';
-        navigate(hash);
+        // Check authentication on startup
+        if (Auth.isAuthenticated()) {
+            Auth.hideAuthOverlay();
+            Auth.updateUserProfileUI();
+            
+            // Validate the token against the backend asynchronously
+            API.getCurrentUser().then(response => {
+                if (response && response.success) {
+                    localStorage.setItem('abpulse_user', JSON.stringify({
+                        userId: response.data.userId,
+                        username: response.data.username,
+                        email: response.data.email,
+                        role: response.data.role
+                    }));
+                    Auth.updateUserProfileUI(response.data);
+                }
+            }).catch(() => {
+                // Fetch failure will trigger auth-failed custom event automatically in api.js
+            });
+
+            // Route from hash
+            const hash = window.location.hash.replace('#', '') || 'dashboard';
+            navigate(hash);
+        } else {
+            Auth.showAuthOverlay();
+        }
     }
 
     function navigate(page) {
+        if (!Auth.isAuthenticated()) {
+            Auth.showAuthOverlay();
+            return;
+        }
+
         if (!pages[page]) page = 'dashboard';
         currentPage = page;
 
