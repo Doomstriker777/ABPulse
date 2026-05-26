@@ -1,0 +1,7 @@
+/*  Netlify SPA redirect — sends all routes to index.html  */
+/*    https://docs.netlify.com/routing/redirects/rewrites-proxies/  */
+/*  /api/*  https://YOUR-RENDER-BACKEND.onrender.com/api/:splat  200  */
+/*    ↑ uncomment and update the above line after deploying backend  */
+
+/*  Fallback for SPA routing  */
+/*    /index.html   200  */
