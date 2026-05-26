@@ -4,8 +4,10 @@
  * Handles base URL configuration, error handling, and response parsing.
  */
 const API = (() => {
-    // Change this to your Render backend URL after deployment
-    const BASE_URL = window.ABPULSE_API_URL || 'http://localhost:8080/api/v1';
+    const BASE_URL = window.ABPULSE_API_URL || 
+        (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname === '::1'
+            ? 'http://localhost:8080/api/v1'
+            : '/api/v1');
 
     async function request(endpoint, options = {}) {
         const url = `${BASE_URL}${endpoint}`;
